@@ -1,4 +1,9 @@
-import { Outlet } from "react-router";
+import { Outlet, useSearchParams } from "react-router";
+import {
+  NotificationBellPrototype,
+  BELL_VARIANTS,
+} from "~/components/notification-bell.prototype";
+import { PrototypeSwitcher } from "~/components/prototype-switcher";
 import type { Route } from "./+types/layout.app";
 import { Sidebar } from "~/components/sidebar";
 import { DevUI } from "~/components/dev-ui";
@@ -227,16 +232,28 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
     isTeamAdmin: userIsTeamAdmin,
   } = loaderData;
 
+  // PROTOTYPE: notification bell variants, switch with ?variant=A|B|C
+  const [searchParams] = useSearchParams();
+  const variant = searchParams.get("variant") ?? "A";
+
   return (
-    <div className="flex h-screen overflow-hidden">
-      <Sidebar
-        currentUser={currentUser}
-        recentCourses={recentCourses}
-        isTeamAdmin={userIsTeamAdmin}
-      />
-      <main className="flex-1 overflow-y-auto">
+    <>
+      <NotificationBellPrototype
+        variant={variant}
+        renderSidebar={(slots) => (
+          <Sidebar
+            currentUser={currentUser}
+            recentCourses={recentCourses}
+            isTeamAdmin={userIsTeamAdmin}
+            {...slots}
+          />
+        )}
+        switcher={(extra) => (
+          <PrototypeSwitcher variants={BELL_VARIANTS} extra={extra} />
+        )}
+      >
         <Outlet />
-      </main>
+      </NotificationBellPrototype>
       <DevUI
         users={users}
         currentUser={currentUser}
@@ -245,6 +262,6 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
         countries={countries}
       />
       <Toaster position="bottom-right" richColors closeButton />
-    </div>
+    </>
   );
 }
