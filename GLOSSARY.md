@@ -92,3 +92,13 @@ A Refund where the money couldn't be sent. The Refund Request stays approved, be
 **Watch Limit**:
 The amount of Watched time on a course past which a Student can no longer get a Refund, because they've had the course.
 _Avoid_: Watch cap, Viewing threshold
+
+### Notifications
+
+**Notification**:
+A message Cadence shows one person in their bell about something that happened which concerns them, such as their Refund Request being decided.
+_Avoid_: Alert, Message, Inbox item
+
+**Unread Notification**:
+A **Notification** its recipient hasn't clicked or marked as read. Reading one on any device reads it everywhere.
+_Avoid_: New, Unseen
