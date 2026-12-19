@@ -50,8 +50,7 @@ export function LessonNote({
         <CardFooter className="justify-between gap-3">
           <NoteStatus
             error={error}
-            overLimit={status.overLimit}
-            unsaved={status.unsaved}
+            status={status}
             updatedAt={note?.updatedAt}
           />
           <div className="flex items-center gap-3">
@@ -72,13 +71,11 @@ export function LessonNote({
 
 function NoteStatus({
   error,
-  overLimit,
-  unsaved,
+  status,
   updatedAt,
 }: {
   error: string | undefined;
-  overLimit: boolean;
-  unsaved: boolean;
+  status: NoteDraftStatus;
   updatedAt: string | undefined;
 }) {
   if (error) {
@@ -88,14 +85,21 @@ function NoteStatus({
       </span>
     );
   }
-  if (overLimit) {
+  if (status.overLimit) {
     return (
       <span className="text-sm text-destructive">
         Shorten your note to save it.
       </span>
     );
   }
-  if (unsaved) {
+  if (status.unsaved && status.empty) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        Write something to save your note.
+      </span>
+    );
+  }
+  if (status.unsaved) {
     return (
       <span className="text-xs text-muted-foreground">Unsaved changes</span>
     );

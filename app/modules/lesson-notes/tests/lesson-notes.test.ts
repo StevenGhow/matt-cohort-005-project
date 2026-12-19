@@ -64,3 +64,17 @@ describe("describeNoteDraft whitespace", () => {
     expect(describeNoteDraft("  saved \n", "saved", 100).unsaved).toBe(false);
   });
 });
+
+describe("describeNoteDraft against the server's trim", () => {
+  it("does not refuse a draft that is only over the limit because of surrounding whitespace", () => {
+    const status = describeNoteDraft(`  ${"a".repeat(10)}\n\n`, "", 10);
+    expect(status.overLimit).toBe(false);
+    expect(status.canSave).toBe(true);
+    expect(status.counter).toBe("10 / 10");
+  });
+
+  it("flags a draft cleared to whitespace as empty, so the editor can say why Save is off", () => {
+    expect(describeNoteDraft("  \n", "old note", 100).empty).toBe(true);
+    expect(describeNoteDraft("text", "old note", 100).empty).toBe(false);
+  });
+});

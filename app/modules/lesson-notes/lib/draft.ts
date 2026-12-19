@@ -1,5 +1,6 @@
 export type NoteDraftStatus = {
   length: number;
+  empty: boolean;
   overLimit: boolean;
   nearLimit: boolean;
   unsaved: boolean;
@@ -16,16 +17,20 @@ export function describeDraft(
   savedBody: string,
   maxLength: number
 ): NoteDraftStatus {
-  const length = draft.length;
+  // The server trims before it checks and saves, so the editor measures the
+  // same text: surrounding whitespace neither counts nor is a change.
+  const body = draft.trim();
+  const length = body.length;
+  const empty = length === 0;
   const overLimit = length > maxLength;
-  // The server trims before it saves, so trailing whitespace is not a change.
-  const unsaved = draft.trim() !== savedBody;
+  const unsaved = body !== savedBody;
   return {
     length,
+    empty,
     overLimit,
     nearLimit: !overLimit && length >= maxLength * NEAR_LIMIT_RATIO,
     unsaved,
-    canSave: unsaved && !overLimit && draft.trim().length > 0,
+    canSave: unsaved && !overLimit && !empty,
     counter: `${length.toLocaleString("en")} / ${maxLength.toLocaleString("en")}`,
   };
 }
